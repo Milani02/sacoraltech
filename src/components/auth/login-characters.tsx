@@ -63,6 +63,46 @@ function Eyes({
   );
 }
 
+/** Gorro de Natal posicionado no topo da cabeça do personagem. */
+function SantaHat({
+  width,
+  top,
+  rotate = 0,
+  offsetX = 0,
+  flip = false,
+}: {
+  width: number;
+  top: number;
+  rotate?: number;
+  offsetX?: number;
+  /** Espelha o gorro (ponta caída para a esquerda). */
+  flip?: boolean;
+}) {
+  return (
+    <svg
+      viewBox="0 0 120 96"
+      width={width}
+      height={width * 0.8}
+      className="pointer-events-none absolute left-1/2 z-10 drop-shadow-sm"
+      style={{
+        top,
+        transform: `translateX(calc(-50% + ${offsetX}px)) rotate(${rotate}deg)${flip ? " scaleX(-1)" : ""}`,
+      }}
+    >
+      <path
+        d="M16 76 C22 46 40 22 66 14 C84 9 100 14 104 30 C96 26 86 27 80 33 C74 41 80 60 96 76 Z"
+        fill="#d42a2a"
+      />
+      <path
+        d="M80 33 C74 41 80 60 96 76 L84 76 C72 60 70 44 80 33 Z"
+        fill="#a91e23"
+      />
+      <rect x="4" y="64" width="112" height="24" rx="12" fill="#fff" stroke="rgba(0,0,0,.08)" />
+      <circle cx="104" cy="32" r="11" fill="#fff" stroke="rgba(0,0,0,.08)" />
+    </svg>
+  );
+}
+
 export function LoginCharacters({
   emailFocused = false,
   passwordFocused = false,
@@ -140,6 +180,7 @@ export function LoginCharacters({
           className="size-full rounded-t-[3.5rem] transition-transform duration-500 ease-out"
           style={{ background: "var(--char-orange)", transform: orangePeek, transformOrigin: "bottom center" }}
         >
+          <SantaHat width={100} top={-66} rotate={-6} />
           <div className="absolute left-1/2 top-9 -translate-x-1/2">
             <Eyes lr={lr} ud={ud} closed={closed} />
           </div>
@@ -155,6 +196,7 @@ export function LoginCharacters({
           className="size-full rounded-t-[3rem]"
           style={{ background: "var(--char-green)" }}
         >
+          <SantaHat width={76} top={-49} rotate={8} />
           <div className="absolute left-1/2 top-8 -translate-x-1/2">
             <Eyes lr={lr} ud={ud} closed={closed} size={13} gap={12} pupil={6} />
           </div>
@@ -170,6 +212,7 @@ export function LoginCharacters({
           className="size-full rounded-t-full"
           style={{ background: "var(--char-blue)" }}
         >
+          <SantaHat width={92} top={-60} rotate={6} offsetX={-26} flip />
           <div className="absolute left-1/2 top-16 -translate-x-1/2">
             <Eyes lr={lr} ud={ud} closed={closed} size={14} gap={28} pupil={6} />
           </div>
@@ -185,6 +228,7 @@ export function LoginCharacters({
           className="size-full rounded-t-full"
           style={{ background: "var(--char-yellow)" }}
         >
+          <SantaHat width={88} top={-56} rotate={5} />
           <div className="absolute left-1/2 top-12 -translate-x-1/2 flex flex-col items-center gap-3">
             <Eyes lr={lr} ud={ud} closed={closed} size={13} gap={26} pupil={6} />
             <div className="h-0.5 w-8 rounded-full bg-neutral-900/80" />
