@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/features/auth/current-user";
 import { getTopic } from "@/features/tickets/topics";
+import { sendAutoReply } from "@/features/tickets/auto-reply";
 import { TICKET_CATEGORIES } from "@/features/tickets/constants";
 import type { TicketPriority, TicketStatus } from "@/types/domain";
 
@@ -76,6 +77,7 @@ export async function createTicket(input: {
     return { ok: false, error: "Não foi possível abrir o ticket." };
   }
 
+  await sendAutoReply(data.id);
   revalidateTicket(data.id);
   return { ok: true, id: data.id };
 }
@@ -143,6 +145,7 @@ export async function createTicketFromTopic(input: {
     return { ok: false, error: "Não foi possível abrir o ticket." };
   }
 
+  await sendAutoReply(data.id);
   revalidateTicket(data.id);
   return { ok: true, id: data.id };
 }
