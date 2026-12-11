@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 /**
  * Painel de personagens animados.
@@ -63,42 +63,143 @@ function Eyes({
   );
 }
 
-/** Gorro de Natal posicionado no topo da cabeça do personagem. */
+/* ---------- Gorro de Natal ---------- */
+
+const f1 = (n: number) => Math.round(n * 10) / 10;
+
+/** Tufos de pelo da aba, em três fileiras ao longo de uma curva levemente arqueada. */
+const FUR_TUFTS = Array.from({ length: 12 }, (_, i) => {
+  const t = i / 11;
+  const x = 16 + t * 168;
+  const y = 124 + 8 * (2 * t - 1) ** 2;
+  return [
+    { cx: f1(x), cy: f1(y - 8), r: i % 2 ? 11 : 12.5 },
+    { cx: f1(x), cy: f1(y + 1), r: 12 },
+    { cx: f1(x + (i % 2 ? 3 : -3)), cy: f1(y + 9), r: i % 2 ? 11 : 10 },
+  ];
+}).flat();
+
+/** Pequenos arcos que dão textura de pelúcia à aba. */
+const FUR_TEXTURE = Array.from({ length: 14 }, (_, i) => {
+  const t = (i + 0.5) / 14;
+  const x = 20 + t * 160;
+  const y = 124 + 8 * (2 * t - 1) ** 2 + ((i % 3) - 1) * 6;
+  return `M${f1(x - 4)} ${f1(y)} q4 -4 8 0`;
+});
+
+const POMPOM_TUFTS = Array.from({ length: 10 }, (_, i) => {
+  const a = (i / 10) * Math.PI * 2;
+  return { cx: f1(176 + Math.cos(a) * 10), cy: f1(94 + Math.sin(a) * 10), r: i % 2 ? 7 : 8.5 };
+});
+
+/**
+ * Gorro de Natal ilustrado (aba de pelúcia, dobras sombreadas e pompom).
+ * O tamanho é dado pela largura da aba (`brim`), que deve acompanhar a
+ * largura da cabeça do personagem no ponto em que o gorro encaixa; `sink`
+ * é quanto a aba desce abaixo do topo da cabeça.
+ */
 function SantaHat({
-  width,
-  top,
+  brim,
+  sink,
   rotate = 0,
   offsetX = 0,
   flip = false,
 }: {
-  width: number;
-  top: number;
+  brim: number;
+  sink: number;
   rotate?: number;
   offsetX?: number;
   /** Espelha o gorro (ponta caída para a esquerda). */
   flip?: boolean;
 }) {
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  // A aba ocupa ~96% da largura do desenho e seu centro fica em y=125 de 170.
+  const width = brim / 0.96;
+  const top = sink - width * (125 / 200);
+
   return (
     <svg
-      viewBox="0 0 120 96"
+      viewBox="0 0 200 170"
       width={width}
-      height={width * 0.8}
-      className="pointer-events-none absolute left-1/2 z-10 drop-shadow-sm"
+      height={width * 0.85}
+      className="pointer-events-none absolute left-1/2 z-10 overflow-visible"
       style={{
         top,
         transform: `translateX(calc(-50% + ${offsetX}px)) rotate(${rotate}deg)${flip ? " scaleX(-1)" : ""}`,
       }}
     >
-      <path
-        d="M16 76 C22 46 40 22 66 14 C84 9 100 14 104 30 C96 26 86 27 80 33 C74 41 80 60 96 76 Z"
-        fill="#d42a2a"
-      />
-      <path
-        d="M80 33 C74 41 80 60 96 76 L84 76 C72 60 70 44 80 33 Z"
-        fill="#a91e23"
-      />
-      <rect x="4" y="64" width="112" height="24" rx="12" fill="#fff" stroke="rgba(0,0,0,.08)" />
-      <circle cx="104" cy="32" r="11" fill="#fff" stroke="rgba(0,0,0,.08)" />
+      <defs>
+        <linearGradient id={`${id}red`} x1="0" y1="0" x2="1" y2="0.3">
+          <stop offset="0" stopColor="#f0464b" />
+          <stop offset=".55" stopColor="#d21f2a" />
+          <stop offset="1" stopColor="#9c111c" />
+        </linearGradient>
+        <linearGradient id={`${id}tip`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#dc2832" />
+          <stop offset="1" stopColor="#a3121d" />
+        </linearGradient>
+        <linearGradient id={`${id}fur`} gradientUnits="userSpaceOnUse" x1="0" y1="104" x2="0" y2="146">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset=".55" stopColor="#f5f7f9" />
+          <stop offset="1" stopColor="#d3d9e1" />
+        </linearGradient>
+        <radialGradient id={`${id}pom`} cx=".35" cy=".3" r=".85">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset=".6" stopColor="#f2f4f7" />
+          <stop offset="1" stopColor="#cdd3dc" />
+        </radialGradient>
+        <filter id={`${id}soft`} x="-20%" y="-50%" width="140%" height="200%">
+          <feGaussianBlur stdDeviation="4" />
+        </filter>
+        <filter id={`${id}edge`}>
+          <feDropShadow dx="0" dy="1.2" stdDeviation=".8" floodColor="#6b7684" floodOpacity=".45" />
+        </filter>
+      </defs>
+
+      {/* sombra projetada na cabeça */}
+      <ellipse cx="100" cy="146" rx="82" ry="7" fill="#000" opacity=".2" filter={`url(#${id}soft)`} />
+
+      {/* corpo do gorro, com dobras em vinho */}
+      <path d="M24 126 C24 84 46 44 92 26 C120 15 150 18 166 40 C160 62 150 90 156 126 Z" fill={`url(#${id}red)`} />
+      <path d="M156 126 C150 90 158 62 166 40 C146 60 132 90 130 126 Z" fill="#7f0c16" opacity=".5" />
+      <path d="M46 120 C46 88 62 58 92 40 C72 62 62 90 62 120 Z" fill="#fff" opacity=".14" />
+      <g stroke="#7a0b14" fill="none" strokeLinecap="round">
+        <path d="M80 120 C82 98 92 76 110 60" strokeWidth="3" opacity=".3" />
+        <path d="M110 122 C110 106 116 90 128 78" strokeWidth="2.5" opacity=".25" />
+      </g>
+
+      {/* ponta caída + pompom (balança de leve) */}
+      <g className="hat-tip">
+        <path
+          d="M116 22 C146 8 178 20 188 50 C192 64 188 80 182 90 C176 72 166 60 150 54 C142 40 132 30 116 22 Z"
+          fill={`url(#${id}tip)`}
+        />
+        <path d="M150 54 C166 60 176 72 182 90 C170 78 158 70 140 66 C146 62 149 58 150 54 Z" fill="#6a0910" />
+        <path d="M130 21 C154 14 174 24 182 44" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" opacity=".22" />
+        <g fill={`url(#${id}pom)`} filter={`url(#${id}edge)`}>
+          {POMPOM_TUFTS.map((c, i) => (
+            <circle key={i} {...c} />
+          ))}
+          <circle cx="176" cy="94" r="12" />
+        </g>
+        <g stroke="#c3cad3" fill="none" strokeWidth="1.2" strokeLinecap="round">
+          <path d="M170 96 q3 -3 6 0" />
+          <path d="M178 102 q3 -3 6 0" />
+          <path d="M176 88 q3 -3 6 0" />
+        </g>
+      </g>
+
+      {/* aba de pelúcia */}
+      <g fill={`url(#${id}fur)`} filter={`url(#${id}edge)`}>
+        {FUR_TUFTS.map((c, i) => (
+          <circle key={i} {...c} />
+        ))}
+      </g>
+      <g stroke="#c9d0d9" fill="none" strokeWidth="1.3" strokeLinecap="round" opacity=".8">
+        {FUR_TEXTURE.map((d, i) => (
+          <path key={i} d={d} />
+        ))}
+      </g>
     </svg>
   );
 }
@@ -180,7 +281,7 @@ export function LoginCharacters({
           className="size-full rounded-t-[3.5rem] transition-transform duration-500 ease-out"
           style={{ background: "var(--char-orange)", transform: orangePeek, transformOrigin: "bottom center" }}
         >
-          <SantaHat width={100} top={-66} rotate={-6} />
+          <SantaHat brim={116} sink={16} rotate={-8} offsetX={4} />
           <div className="absolute left-1/2 top-9 -translate-x-1/2">
             <Eyes lr={lr} ud={ud} closed={closed} />
           </div>
@@ -196,7 +297,7 @@ export function LoginCharacters({
           className="size-full rounded-t-[3rem]"
           style={{ background: "var(--char-green)" }}
         >
-          <SantaHat width={76} top={-49} rotate={8} />
+          <SantaHat brim={86} sink={22} rotate={10} />
           <div className="absolute left-1/2 top-8 -translate-x-1/2">
             <Eyes lr={lr} ud={ud} closed={closed} size={13} gap={12} pupil={6} />
           </div>
@@ -212,7 +313,7 @@ export function LoginCharacters({
           className="size-full rounded-t-full"
           style={{ background: "var(--char-blue)" }}
         >
-          <SantaHat width={92} top={-60} rotate={6} offsetX={-26} flip />
+          <SantaHat brim={110} sink={22} rotate={-20} offsetX={-40} flip />
           <div className="absolute left-1/2 top-16 -translate-x-1/2">
             <Eyes lr={lr} ud={ud} closed={closed} size={14} gap={28} pupil={6} />
           </div>
@@ -228,7 +329,7 @@ export function LoginCharacters({
           className="size-full rounded-t-full"
           style={{ background: "var(--char-yellow)" }}
         >
-          <SantaHat width={88} top={-56} rotate={5} />
+          <SantaHat brim={120} sink={24} rotate={7} />
           <div className="absolute left-1/2 top-12 -translate-x-1/2 flex flex-col items-center gap-3">
             <Eyes lr={lr} ud={ud} closed={closed} size={13} gap={26} pupil={6} />
             <div className="h-0.5 w-8 rounded-full bg-neutral-900/80" />

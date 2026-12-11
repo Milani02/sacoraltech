@@ -201,8 +201,26 @@
   animation: char-bob 4s ease-in-out infinite;
 }
 
+/* Ponta do gorro de Natal balançando (gira em torno da dobra). */
+@keyframes hat-tip {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-5deg);
+  }
+}
+
+.hat-tip {
+  transform-box: view-box;
+  transform-origin: 150px 40px;
+  animation: hat-tip 3.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .char-bob {
+  .char-bob,
+  .hat-tip {
     animation: none;
   }
 }
