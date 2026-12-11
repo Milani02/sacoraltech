@@ -18,6 +18,8 @@ import {
 import { Field, FieldLabel } from "@/components/ui/field";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { LoginCharacters } from "@/components/auth/login-characters";
+import { LoginFireworks } from "@/components/auth/login-fireworks";
+import { ChristmasGreeting } from "@/components/auth/christmas-greeting";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
@@ -72,10 +74,12 @@ export default function LoginPage() {
   return (
     <div className="grid min-h-svh lg:grid-cols-2">
       {/* Painel claro com personagens */}
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-b from-secondary to-muted p-10 lg:flex">
+      <div className="relative isolate hidden flex-col justify-between overflow-hidden bg-gradient-to-b from-secondary to-muted p-10 lg:flex">
+        <LoginFireworks />
         <BrandLogo />
 
-        <div className="flex flex-1 items-center justify-center">
+        <div className="flex flex-1 flex-col items-center justify-center gap-12">
+          <ChristmasGreeting />
           <LoginCharacters
             emailFocused={emailFocused}
             passwordFocused={passwordFocused}

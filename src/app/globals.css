@@ -218,10 +218,102 @@
   animation: hat-tip 3.2s ease-in-out infinite;
 }
 
+/* Saudação de Natal da tela de login */
+@keyframes xmas-write {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes xmas-pen {
+  0% {
+    width: 0;
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    width: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes xmas-shimmer {
+  to {
+    background-position: -250% 0;
+  }
+}
+
+@keyframes xmas-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes xmas-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.6) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+.xmas-title {
+  background: linear-gradient(
+    100deg,
+    #9f1239 0%,
+    #e11d48 22%,
+    #d97706 42%,
+    #fcd34d 50%,
+    #d97706 58%,
+    #e11d48 78%,
+    #9f1239 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 6px rgba(159, 18, 57, 0.18));
+}
+
+.xmas-write {
+  animation:
+    xmas-write 2.4s cubic-bezier(0.55, 0.1, 0.35, 1) 0.4s both,
+    xmas-shimmer 7s linear infinite;
+}
+
+.xmas-pen {
+  animation: xmas-pen 2.4s cubic-bezier(0.55, 0.1, 0.35, 1) 0.4s both;
+}
+
+.xmas-fade-up {
+  animation: xmas-fade-up 0.9s ease-out both;
+}
+
+.xmas-twinkle {
+  animation: xmas-twinkle 2.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .char-bob,
-  .hat-tip {
+  .hat-tip,
+  .xmas-write,
+  .xmas-fade-up,
+  .xmas-twinkle {
     animation: none;
+  }
+
+  .xmas-pen {
+    display: none;
   }
 }
 
